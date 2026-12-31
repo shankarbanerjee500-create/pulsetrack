@@ -1,0 +1,1 @@
+PulseTrack is a fully functional, frontend-only Train & Flight Tracker built with vanilla HTML, CSS, and JavaScript. It has no backend server, no database, and no API keys—everything runs directly in the browser with real-time simulated tracking data, interactive route visualization, and localStorage persistence.
