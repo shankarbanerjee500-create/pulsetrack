@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseTrack — Live Train &amp; Flight Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Reset view">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" opacity="0.28"></circle>
+              <path d="M5 12h4l2-5 3 10 2-5h3"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">PulseTrack</span>
+            <span class="brand-sub">Train &amp; Flight Telemetry</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="live-pill" id="liveIndicator" title="Simulated live feed status">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveStatusText">LIVE SIM</span>
+          <span class="divider">•</span>
+          <span class="mono" id="simClock">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sim-controls" role="group" aria-label="Simulation controls">
+          <button class="icon-btn" id="toggleSimBtn" type="button" title="Pause simulation" aria-label="Pause or resume simulation">
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="playIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </button>
+          <select id="speedSelect" class="speed-select" aria-label="Simulation speed" title="Simulation speed">
+            <option value="1">1×</option>
+            <option value="5" selected>5×</option>
+            <option value="20">20×</option>
+          </select>
+        </div>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Toggle color theme" aria-label="Toggle dark mode">
+          <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+      <!-- Hero Search & Controls -->
+      <section class="search-section" aria-label="Search flights and trains">
+        <div class="search-header">
+          <div>
+            <h1>Track any flight or train in real time</h1>
+            <p class="subtitle">
+              Enter a flight number, train ID, operator, city, or station code — or track a custom ID with simulated telemetry.
+            </p>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Transport mode">
+            <button class="mode-tab active" data-mode="all" role="tab" aria-selected="true" type="button">
+              All <span class="count" id="countAll">0</span>
+            </button>
+            <button class="mode-tab" data-mode="flight" role="tab" aria-selected="false" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+              </svg>
+              Flights <span class="count" id="countFlights">0</span>
+            </button>
+            <button class="mode-tab" data-mode="train" role="tab" aria-selected="false" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C8 2 4 2.5 4 6v9.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-4-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 11H6V6h12v5z"></path>
+              </svg>
+              Trains <span class="count" id="countTrains">0</span>
+            </button>
+          </div>
+        </div>
+
+        <form class="search-bar" id="searchForm" autocomplete="off">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Try AI 101, 12951, London, Tokyo, Rajdhani, DEL..."
+              aria-label="Search by flight number, train number, route, or city"
+            />
+            <button type="button" class="clear-btn hidden" id="clearSearchBtn" aria-label="Clear search">×</button>
+          </div>
+          <button type="submit" class="primary-btn" id="trackSubmitBtn">Track</button>
+        </form>
+
+        <div class="filter-row">
+          <div class="status-chips" id="statusChips" role="group" aria-label="Filter by status">
+            <button class="chip active" data-status="all" type="button">All Statuses</button>
+            <button class="chip" data-status="on-time" type="button">On Time</button>
+            <button class="chip" data-status="delayed" type="button">Delayed</button>
+            <button class="chip" data-status="boarding" type="button">Boarding</button>
+            <button class="chip" data-status="arrived" type="button">Arrived</button>
+            <button class="chip" data-status="pinned" type="button">★ Pinned <span id="pinnedBadge" class="chip-count">0</span></button>
+          </div>
+
+          <div class="quick-samples">
+            <span class="quick-label">Quick track:</span>
+            <button type="button" class="sample-btn" data-quick="AI 101">AI 101</button>
+            <button type="button" class="sample-btn" data-quick="12951">12951</button>
+            <button type="button" class="sample-btn" data-quick="BA 117">BA 117</button>
+            <button type="button" class="sample-btn" data-quick="TGV 6201">TGV 6201</button>
+            <button type="button" class="sample-btn" data-quick="22436">22436</button>
+          </div>
+        </div>
+      </section>
+      <section class="stats-strip" aria-label="Live network summary">
+        <div class="stat-card">
+          <span class="stat-label">Active Tracked</span>
+          <span class="stat-value mono" id="statActive">0</span>
+          <span class="stat-sub" id="statBreakdown">0 flights • 0 trains</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">On-Time Rate</span>
+          <span class="stat-value mono accent-green" id="statOnTime">0%</span>
+          <span class="stat-sub" id="statOnTimeCount">0 on schedule</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Delayed</span>
+          <span class="stat-value mono accent-amber" id="statDelayed">0</span>
+          <span class="stat-sub" id="statAvgDelay">Avg delay 0 min</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Arrived</span>
+          <span class="stat-value mono accent-slate" id="statArrived">0</span>
+          <span class="stat-sub">Completed routes</span>
+        </div>
+      </section>
+
+      <!-- Live Global Overview Map -->
+      <section class="map-panel" aria-label="Live route radar map">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>Live Route Radar</h2>
+            <span class="badge-soft">Click any marker to inspect</span>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot flight"></span>Flight</span>
+            <span class="legend-item"><span class="legend-dot train"></span>Train</span>
+            <span class="legend-item"><span class="legend-dot delayed"></span>Delayed</span>
+          </div>
+        </div>
+        <div class="map-container">
+          <svg id="worldMap" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stylized world map displaying active flights and trains"></svg>
+        </div>
+      </section>
+
+      <!-- Results + Detail Workspace -->
+      <section class="workspace-grid">
+        <!-- Left: List of Tracked Items -->
+        <div class="results-column">
+          <div class="results-header">
+            <h2 id="resultsTitle">Active Journeys</h2>
+            <span class="results-meta" id="resultsMeta">Showing 0 results</span>
+          </div>
+
+          <div id="customCreateBanner" class="custom-banner hidden">
+            <div class="custom-banner-text">
+              <strong>No exact match for "<span id="customQueryText"></span>"</strong>
+              <span>Generate a live simulated tracker for this route ID right now.</span>
+            </div>
+            <div class="custom-banner-actions">
+              <button type="button" class="btn-flight" id="createCustomFlight">+ Track as Flight</button>
+              <button type="button" class="btn-train" id="createCustomTrain">+ Track as Train</button>
+            </div>
+          </div>
+
+          <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+
+          <div class="empty-state hidden" id="emptyState">
+            <p>No journeys match the current filters.</p>
+            <button type="button" class="secondary-btn" id="resetFiltersBtn">Reset Filters</button>
+          </div>
+        </div>
+
+        <!-- Right: Detailed Tracker Panel -->
+        <aside class="detail-panel" id="detailPanel" aria-label="Selected journey details">
+          <div class="detail-placeholder" id="detailPlaceholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h3>Select a flight or train</h3>
+            <p>Pick any card or map marker to inspect its live route progress, telemetry, station/gate timeline, and real-time event feed.</p>
+          </div>
+
+          <div class="detail-content hidden" id="detailContent">
+            <!-- Populated dynamically -->
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>PulseTrack Demo • Simulated real-time telemetry rendered client-side with HTML, CSS &amp; JavaScript.</span>
+      <span class="mono" id="footerSync">Updates every 1.0s</span>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
